@@ -129,6 +129,8 @@ endif()
 
 if(MSVC)
   message("Configuring zlib...")
+  set(ZLIB_BUILD_SHARED 0)
+  set(ZLIB_BUILD_TESTING 0)
   add_subdirectory(src/zlib)
 endif()
 

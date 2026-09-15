@@ -151,6 +151,7 @@
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
                 "-DBUILD_SHARED_LIBS=0",
+                "-DBUILD_ZSTD=1",
             ],
             "problemMatcher": []
         },
@@ -186,6 +187,7 @@
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
                 "-DBUILD_SHARED_LIBS=0",
+                "-DBUILD_ZSTD=1",
                 "-DMIN_SIZE=1",
                 "-DWITH_LTO=0",
             ],
@@ -427,6 +429,7 @@
                 "-DBUILD_BORINGSSL=1",
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
+                "-DBUILD_ZSTD=1",
                 "-DWITH_LTO_STATIC=1",
                 //"-DCMAKE_ANDROID_NDK_VERSION=25.1", //INTERPROCEDURAL_OPTIMIZATION: cmake will force gold linker if CMAKE_ANDROID_NDK_VERSION is not set(e.g. use ndk's cmake toolchain file) or less than 22
             ],
@@ -463,6 +466,7 @@
                 "-DBUILD_BORINGSSL=1",
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
+                "-DBUILD_ZSTD=1",
                 "-DWITH_LTO_STATIC=1",
                 //"-DBUILD_SHARED_LIBS=0",
                 //"-DCMAKE_ANDROID_NDK_VERSION=25.1", //INTERPROCEDURAL_OPTIMIZATION: cmake will force gold linker if CMAKE_ANDROID_NDK_VERSION is not set(e.g. use ndk's cmake toolchain file) or less than 22

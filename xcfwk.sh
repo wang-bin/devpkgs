@@ -34,3 +34,4 @@ done
 
 xcodebuild -create-xcframework -library iOS/install/lib/libOpenSSL.a  -headers include/openssl -library iOSSimulator/install/lib/libOpenSSL.a -headers include/openssl  -output openssl.xcframework
 xcodebuild -create-xcframework -library iOS/install/lib/libngtcp2bssl.a  -headers include/ngtcp2 -library iOSSimulator/install/lib/libngtcp2bssl.a -headers include/ngtcp2 -output ngtcp2.xcframework
+xcodebuild -create-xcframework -framework iOS/install/lib/zstd.framework -framework iOSSimulator/install/lib/zstd.framework -output zstd.xcframework

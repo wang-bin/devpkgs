@@ -18,6 +18,7 @@ option(BUILD_BORINGSSL "Build boringssl" OFF)
 option(BUILD_CURL "Build curl" OFF) # FIXME: must build & install ssl first then turn on curl
 option(BUILD_CURL_SHARED "Build shared libcurl" OFF)
 option(BUILD_NGTCP2 "Build ngtcp2" OFF)
+option(BUILD_ZSTD "Build zstd" OFF)
 set(VC_LTL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/VC-LTL" CACHE STRING "VC-LTL dir")
 
 set(CMAKE_C_STANDARD 11)
@@ -190,6 +191,16 @@ if(BUILD_SHADERC)
   add_subdirectory(src/shaderc)
 endif()
 
+if(BUILD_ZSTD)
+  message("Configuring zstd...")
+  set(ZSTD_FRAMEWORK 1)
+  set(ZSTD_BUILD_STATIC 1)
+  set(ZSTD_BUILD_SHARED 0)
+  set(ZSTD_MULTITHREAD_SUPPORT 1)
+  set(ZSTD_BUILD_TESTS 0)
+  add_subdirectory(src/zstd/build/cmake)
+endif()
+
 if(BUILD_LZ4)
   set(LZ4_BUNDLED_MODE OFF) # disable BUILD_SHARED_LIBS. ON: no install
   set(LZ4_BUILD_CLI OFF)
@@ -281,6 +292,7 @@ endif()
 # android INTERPROCEDURAL_OPTIMIZATION: cmake will force gold linker if CMAKE_ANDROID_NDK_VERSION is not set(e.g. use ndk's cmake toolchain file) or less than 22
 # TODO: INTERPROCEDURAL_OPTIMIZATION is thin lto, how to enable full lto?
 foreach(tgt freetype harfbuzz fribidi_shared fribidi_static ass zlib
+    libzstd_shared
 #    crypto ssl
     ngtcp2
     libcurl_shared) # TODO: no lto for other projects(ffmpeg)
@@ -296,6 +308,7 @@ foreach(tgt snappy zlibstatic glfw
     crypto ssl
     ngtcp2_static
     libcurl_static
+    libzstd_static
     )
   if(TARGET ${tgt})
   #  message("set lto ${WITH_LTO_STATIC}: ${tgt}")

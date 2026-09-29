@@ -148,6 +148,8 @@
                 "-DBUILD_LIBASS=0",
                 "-DBUILD_DAV1D=0",
                 "-DBUILD_BORINGSSL=1",
+                "-DBUILD_NGHTTP3=1",
+                "-DUSE_NGTCP2=0", // curl
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
                 "-DBUILD_SHARED_LIBS=0",
@@ -184,6 +186,8 @@
                 "-DBUILD_WOLFSSL=1",
                 "-DHB_IOS=1",
                 "-DBUILD_BORINGSSL=1",
+                "-DBUILD_NGHTTP3=1",
+                "-DUSE_NGTCP2=0", // curl
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
                 "-DBUILD_SHARED_LIBS=0",
@@ -429,6 +433,8 @@
                 "-DBUILD_BORINGSSL=1",
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
+                "-DBUILD_NGHTTP3=1",
+                "-DUSE_NGTCP2=0", // curl
                 "-DBUILD_ZSTD=1",
                 "-DWITH_LTO_STATIC=1",
                 //"-DCMAKE_ANDROID_NDK_VERSION=25.1", //INTERPROCEDURAL_OPTIMIZATION: cmake will force gold linker if CMAKE_ANDROID_NDK_VERSION is not set(e.g. use ndk's cmake toolchain file) or less than 22
@@ -466,6 +472,8 @@
                 "-DBUILD_BORINGSSL=1",
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
+                "-DBUILD_NGHTTP3=1",
+                "-DUSE_NGTCP2=0", // curl
                 "-DBUILD_ZSTD=1",
                 "-DWITH_LTO_STATIC=1",
                 //"-DBUILD_SHARED_LIBS=0",

@@ -18,6 +18,7 @@ option(BUILD_BORINGSSL "Build boringssl" OFF)
 option(BUILD_CURL "Build curl" OFF) # FIXME: must build & install ssl first then turn on curl
 option(BUILD_CURL_SHARED "Build shared libcurl" OFF)
 option(BUILD_NGTCP2 "Build ngtcp2" OFF)
+option(BUILD_NGHTTP3 "Build nghttp3" OFF)
 option(BUILD_ZSTD "Build zstd" OFF)
 set(VC_LTL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/VC-LTL" CACHE STRING "VC-LTL dir")
 
@@ -233,8 +234,17 @@ if(BUILD_NGTCP2)
   add_subdirectory(src/ngtcp2)
 endif()
 
+if(BUILD_NGHTTP3)
+  message("Configuring nghttp3...")
+  set(ENABLE_LIB_ONLY 1)
+  set(ENABLE_STATIC_LIB 1)
+  set(BUILD_SHARED_LIBS 1)
+  add_subdirectory(src/nghttp3)
+endif()
+
 if(BUILD_CURL)
   message("Configuring curl...")
+  set(BUILD_STATIC_LIBS 1)
   set(CURL_CA_FALLBACK 0)
   set(CURL_USE_LIBPSL 0)
   set(CURL_DISABLE_SMTP 1)
@@ -255,7 +265,6 @@ if(BUILD_CURL)
   set(CURL_USE_LIBSSH 0)
   set(BUILD_TESTING 0)
   set(BUILD_CURL_EXE 0)
-  message("BUILD_SHARED_LIBS: ${BUILD_SHARED_LIBS}")
   set(BUILD_SHARED_LIBS ${BUILD_CURL_SHARED}) # default is enabled by curl: TARGET_SUPPORTS_SHARED_LIBS
   add_subdirectory(src/curl)
   if(BUILD_SHARED_LIBS)
@@ -295,6 +304,7 @@ foreach(tgt freetype harfbuzz fribidi_shared fribidi_static ass zlib
     libzstd_shared
 #    crypto ssl
     ngtcp2
+    nghttp3
     libcurl_shared) # TODO: no lto for other projects(ffmpeg)
   if(TARGET ${tgt})
     set_target_properties(${tgt} PROPERTIES
@@ -307,6 +317,7 @@ foreach(tgt snappy zlibstatic glfw
     wolfssl
     crypto ssl
     ngtcp2_static
+    nghttp3_static
     libcurl_static
     libzstd_static
     )

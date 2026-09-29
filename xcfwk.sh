@@ -3,13 +3,15 @@ cd $THIS_DIR
 cd build
 rm -rf *.xcframework
 
-for m in curl openssl ngtcp2; do
+for m in curl openssl ngtcp2 nghttp3; do
   mkdir -p include/$m
   cp -af iOS/install/include/$m include/$m/
 done
 
 #strip iOS/install/lib/libcurl.a iOSSimulator/install/lib/libcurl.a
 xcodebuild -create-xcframework -library iOS/install/lib/libcurl.a  -headers include/curl -library iOSSimulator/install/lib/libcurl.a -headers include/curl  -output curl.xcframework
+
+xcodebuild -create-xcframework -library iOS/install/lib/libnghttp3.a  -headers include/nghttp3 -library iOSSimulator/install/lib/libnghttp3.a -headers include/nghttp3  -output nghttp3.xcframework
 
 for d in iOSSimulator; do
   for a in arm64 x86_64; do

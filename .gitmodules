@@ -62,3 +62,6 @@
 [submodule "src/zstd"]
 	path = src/zstd
 	url = https://github.com/facebook/zstd.git
+[submodule "src/nghttp3"]
+	path = src/nghttp3
+	url = https://github.com/ngtcp2/nghttp3.git

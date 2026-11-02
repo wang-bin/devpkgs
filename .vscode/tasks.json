@@ -21,7 +21,6 @@
                 "-GNinja",
                 "-DBUILD_WOLFSSL=1",
                 "-DBUILD_BORINGSSL=1",
-                "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=1",
                 //"-DCMAKE_OSX_DEPLOYMENT_TARGET=10.9",
                 //"-DCMAKE_OSX_ARCHITECTURES=arm64",
@@ -29,6 +28,15 @@
                 //"-DBUILD_SHARED_LIBS=0",
                 //"-DDAV1D_NO_ASM=1",
                 "-DMIN_SIZE=1",
+                "-DBUILD_BORINGSSL=1",
+                "-DBUILD_NGHTTP3=0",
+                "-DBUILD_NGTCP2=1",
+                "-DUSE_NGTCP2=1", // curl
+                "-DBUILD_CURL=1",
+                "-DBUILD_CURL_EXE=1",
+                "-DBUILD_SHARED_LIBS=0",
+                "-DOPENSSL_ROOT_DIR=${workspaceRoot}/build/host/install",
+                "-DOPENSSL_USE_STATIC_LIBS=ON",
                 "-DCMAKE_INSTALL_PREFIX=${workspaceRoot}/build/host/install"
             ],
             "problemMatcher": []
@@ -133,7 +141,7 @@
             "args": [
                 "-DCMAKE_SYSTEM_NAME=iOS",
                 "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64",
-                "-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0",
+                "-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0",
                 "-DCMAKE_XCODE_ATTRIBUTE_ONLY_ACTIVE_ARCH=NO",
                 "-DCMAKE_IOS_INSTALL_COMBINED=YES",
                 "-DCMAKE_OSX_SYSROOT=iphonesimulator",
@@ -149,11 +157,13 @@
                 "-DBUILD_DAV1D=0",
                 "-DBUILD_BORINGSSL=1",
                 "-DBUILD_NGHTTP3=1",
-                "-DUSE_NGTCP2=0", // curl
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
                 "-DBUILD_SHARED_LIBS=0",
                 "-DBUILD_ZSTD=1",
+                "-DENABLE_SHARED_LIB=0",
+                "-DUSE_NGTCP2=1", // curl h3
+                "-DOPENSSL_USE_STATIC_LIBS=1", // curl h3
             ],
             "problemMatcher": []
         },
@@ -181,19 +191,21 @@
                 //"-DCMAKE_TOOLCHAIN_FILE=${workspaceRoot}/cmake/tools/ios.cmake",
                 "-DCMAKE_INSTALL_PREFIX=${workspaceRoot}/build/iOS/install",
                 "-DCMAKE_OSX_ARCHITECTURES=arm64",
-                "-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0",
+                "-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0",
                 //"-DIOS_ARCH=arm64",
                 "-DBUILD_WOLFSSL=1",
                 "-DHB_IOS=1",
                 "-DBUILD_BORINGSSL=1",
                 "-DBUILD_NGHTTP3=1",
-                "-DUSE_NGTCP2=0", // curl
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
                 "-DBUILD_SHARED_LIBS=0",
                 "-DBUILD_ZSTD=1",
                 "-DMIN_SIZE=1",
                 "-DWITH_LTO=0",
+                "-DENABLE_SHARED_LIB=0",
+                "-DUSE_NGTCP2=1", // curl h3
+                "-DOPENSSL_USE_STATIC_LIBS=1", // curl h3
             ],
             "problemMatcher": []
         },
@@ -433,8 +445,10 @@
                 "-DBUILD_BORINGSSL=1",
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
+                "-DENABLE_SHARED_LIB=0",
                 "-DBUILD_NGHTTP3=1",
-                "-DUSE_NGTCP2=0", // curl
+                "-DUSE_NGTCP2=1", // curl h3
+                "-DOPENSSL_USE_STATIC_LIBS=1", // curl h3
                 "-DBUILD_ZSTD=1",
                 "-DWITH_LTO_STATIC=1",
                 //"-DCMAKE_ANDROID_NDK_VERSION=25.1", //INTERPROCEDURAL_OPTIMIZATION: cmake will force gold linker if CMAKE_ANDROID_NDK_VERSION is not set(e.g. use ndk's cmake toolchain file) or less than 22
@@ -473,9 +487,12 @@
                 "-DBUILD_CURL=1",
                 "-DBUILD_CURL_SHARED=0",
                 "-DBUILD_NGHTTP3=1",
-                "-DUSE_NGTCP2=0", // curl
                 "-DBUILD_ZSTD=1",
                 "-DWITH_LTO_STATIC=1",
+                "-DENABLE_SHARED_LIB=0",
+                "-DBUILD_NGHTTP3=1",
+                "-DUSE_NGTCP2=1", // curl h3
+                "-DOPENSSL_USE_STATIC_LIBS=1", // curl h3
                 //"-DBUILD_SHARED_LIBS=0",
                 //"-DCMAKE_ANDROID_NDK_VERSION=25.1", //INTERPROCEDURAL_OPTIMIZATION: cmake will force gold linker if CMAKE_ANDROID_NDK_VERSION is not set(e.g. use ndk's cmake toolchain file) or less than 22
             ],

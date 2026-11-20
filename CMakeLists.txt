@@ -178,6 +178,10 @@ if(BUILD_WOLFSSL)
   set(WOLFSSL_FAST_MATH yes)
 # macOS x64 build arm64: CMAKE_SYSTEM_PROCESSOR is x86_64 used CMAKE_SYSTEM_PROCESSOR by wolfssl is wrong
   add_subdirectory(src/wolfssl)
+  # clang-24+: unsequenced volatile accesses in max(); wolfssl forces -Werror
+  if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+    target_compile_options(wolfssl PRIVATE -Wno-error=unsequenced)
+  endif()
 endif()
 if(LINUX)
   add_subdirectory(src/cppcompat)

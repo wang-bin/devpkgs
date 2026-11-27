@@ -65,3 +65,6 @@
 [submodule "src/nghttp3"]
 	path = src/nghttp3
 	url = https://github.com/ngtcp2/nghttp3.git
+[submodule "src/x265"]
+	path = src/x265
+	url = https://github.com/Multicorewareinc/x265

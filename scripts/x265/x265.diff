@@ -1,0 +1,329 @@
+diff --git a/source/CMakeLists.txt b/source/CMakeLists.txt
+index ad46614d2..21105c089 100755
+--- a/source/CMakeLists.txt
++++ b/source/CMakeLists.txt
+@@ -22,6 +22,8 @@ include(CheckIncludeFiles)
+ include(CheckFunctionExists)
+ include(CheckSymbolExists)
+ include(CheckCXXCompilerFlag)
++set(CMAKE_CXX_STANDARD 17)
++set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+ option(FPROFILE_GENERATE "Compile executable to generate usage data" OFF)
+ option(FPROFILE_USE "Compile executable using generated usage data" OFF)
+@@ -94,7 +96,9 @@ else()
+ endif()
+ 
+ if(UNIX)
+-    list(APPEND PLATFORM_LIBS pthread)
++    if (NOT ANDROID)
++        list(APPEND PLATFORM_LIBS pthread)
++    endif()
+     find_library(LIBRT rt)
+     if(LIBRT)
+         list(APPEND PLATFORM_LIBS rt)
+@@ -224,9 +228,9 @@ if(GCC)
+         if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS "4.8")
+             message(FATAL_ERROR "gcc version above 4.8 required to support hdr10plus")
+         endif()
+-        add_definitions(-std=gnu++11)
++        #add_definitions(-std=gnu++11)
+     else()
+-        add_definitions(-std=gnu++98)
++        #add_definitions(-std=gnu++98)
+     endif()
+     if(ENABLE_PIC)
+          add_definitions(-fPIC)
+@@ -303,19 +307,19 @@ if(GCC)
+     endif(FPROFILE_USE)
+     if(STATIC_LINK_CRT)
+         add_definitions(-static)
+-        list(APPEND LINKER_OPTIONS "-static-libgcc")
++        #list(APPEND LINKER_OPTIONS "-static-libgcc")
+     endif(STATIC_LINK_CRT)
+     check_cxx_compiler_flag(-Wno-strict-overflow CC_HAS_NO_STRICT_OVERFLOW)
+-    check_cxx_compiler_flag(-Wno-narrowing CC_HAS_NO_NARROWING) 
+-    check_cxx_compiler_flag(-Wno-array-bounds CC_HAS_NO_ARRAY_BOUNDS) 
++    check_cxx_compiler_flag(-Wno-narrowing CC_HAS_NO_NARROWING)
++    check_cxx_compiler_flag(-Wno-array-bounds CC_HAS_NO_ARRAY_BOUNDS)
+     if (CC_HAS_NO_ARRAY_BOUNDS)
+         add_definitions(-Wno-array-bounds) # these are unhelpful
+     endif()
+-    check_cxx_compiler_flag(-ffast-math CC_HAS_FAST_MATH) 
++    check_cxx_compiler_flag(-ffast-math CC_HAS_FAST_MATH)
+     if (CC_HAS_FAST_MATH)
+         add_definitions(-ffast-math)
+     endif()
+-    check_cxx_compiler_flag(-mstackrealign CC_HAS_STACK_REALIGN) 
++    check_cxx_compiler_flag(-mstackrealign CC_HAS_STACK_REALIGN)
+     if (CC_HAS_STACK_REALIGN)
+         add_definitions(-mstackrealign)
+     endif()
+@@ -491,7 +495,7 @@ if(POWER)
+         add_definitions(-mcpu=power8 -DX265_ARCH_POWER8=1)
+     endif()
+ endif()
+-
++include(../cmake-tools/tools.cmake)
+ include(Version) # determine X265_VERSION and X265_LATEST_TAG
+ include_directories(. common encoder "${PROJECT_BINARY_DIR}")
+ 
+@@ -559,10 +563,14 @@ if((MSVC_IDE OR XCODE OR GCC) AND ENABLE_ASSEMBLY)
+             set(ASM_SRC ${CMAKE_CURRENT_SOURCE_DIR}/common/aarch64/${ASM})
+             list(APPEND ASM_SRCS ${ASM_SRC})
+             list(APPEND ASM_OBJS ${ASM}.${SUFFIX})
++            message("ASM: ${ASM} ${CompilerFlags}")
++            if(IOS)
++                set(EXTRA_ASM_FLAGS -miphoneos-version-min=8.0 -fembed-bitcode -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS15.2.sdk)
++            endif()
+             add_custom_command(
+                 OUTPUT ${ASM}.${SUFFIX}
+                 COMMAND ${CMAKE_CXX_COMPILER}
+-                ARGS ${ARM_ARGS} -c ${ASM_SRC} -o ${ASM}.${SUFFIX}
++                ARGS ${ARM_ARGS}  -c ${ASM_SRC} -o ${ASM}.${SUFFIX} ${EXTRA_ASM_FLAGS}
+                 DEPENDS ${ASM_SRC})
+         endforeach()
+     elseif(X86)
+diff --git a/source/common/md5.cpp b/source/common/md5.cpp
+index a9042f4e5..8d357009d 100644
+--- a/source/common/md5.cpp
++++ b/source/common/md5.cpp
+@@ -185,7 +185,7 @@ void MD5Final(MD5Context *ctx, uint8_t *digest)
+  */
+ void MD5Transform(uint32_t *buf, uint32_t *in)
+ {
+-    register uint32_t a, b, c, d;
++    uint32_t a, b, c, d;
+ 
+     a = buf[0];
+     b = buf[1];
+diff --git a/source/compat/getopt/getopt.c b/source/compat/getopt/getopt.c
+index 54277739b..13dc81681 100644
+--- a/source/compat/getopt/getopt.c
++++ b/source/compat/getopt/getopt.c
+@@ -337,7 +337,7 @@ exchange (argv)
+ 	{
+ 	  /* Bottom segment is the short one.  */
+ 	  int len = middle - bottom;
+-	  register int i;
++	int i;
+ 
+ 	  /* Swap it with the top part of the top segment.  */
+ 	  for (i = 0; i < len; i++)
+@@ -354,7 +354,7 @@ exchange (argv)
+ 	{
+ 	  /* Top segment is the short one.  */
+ 	  int len = top - middle;
+-	  register int i;
++	  int i;
+ 
+ 	  /* Swap it with the bottom part of the bottom segment.  */
+ 	  for (i = 0; i < len; i++)
+diff --git a/source/encoder/CMakeLists.txt b/source/encoder/CMakeLists.txt
+index 74e36e1b2..736dde988 100644
+--- a/source/encoder/CMakeLists.txt
++++ b/source/encoder/CMakeLists.txt
+@@ -22,6 +22,7 @@ if(EXTRA_LIB)
+         list(APPEND APIFLAGS "-DLINKED_12BIT=1")
+     endif(LINKED_12BIT)
+     string(REPLACE ";" " " APIFLAGSTR "${APIFLAGS}")
++    message("APIFLAGSTR: ${APIFLAGSTR}")
+     set_source_files_properties(api.cpp PROPERTIES COMPILE_FLAGS ${APIFLAGSTR})
+ endif(EXTRA_LIB)
+ 
+diff --git a/source/encoder/entropy.h b/source/encoder/entropy.h
+index 366b1c077..95ce6c32e 100644
+--- a/source/encoder/entropy.h
++++ b/source/encoder/entropy.h
+@@ -151,7 +151,7 @@ public:
+     void codeSliceHeader(const Slice& slice, FrameData& encData, uint32_t slice_addr, uint32_t slice_addr_bits, int sliceQp);
+     void codeSliceHeaderWPPEntryPoints(const uint32_t *substreamSizes, uint32_t numSubStreams, uint32_t maxOffset);
+     void codeShortTermRefPicSet(const RPS& rps, int idx);
+-    void finishSlice()                 { encodeBinTrm(1); finish(); dynamic_cast<Bitstream*>(m_bitIf)->writeByteAlignment(); }
++    void finishSlice()                 { encodeBinTrm(1); finish(); static_cast<Bitstream*>(m_bitIf)->writeByteAlignment(); }
+ 
+     void encodeCTU(const CUData& cu, const CUGeom& cuGeom);
+ 
+diff --git a/source/encoder/frameencoder.cpp b/source/encoder/frameencoder.cpp
+index 1b3875a25..444972538 100644
+--- a/source/encoder/frameencoder.cpp
++++ b/source/encoder/frameencoder.cpp
+@@ -122,7 +122,7 @@ bool FrameEncoder::init(Encoder *top, int numRows, int numCols)
+     m_vbvResetTriggerRow = X265_MALLOC(int, m_param->maxSlices);
+     ok &= !!m_sliceBaseRow;
+     m_sliceGroupSize = (uint16_t)(m_numRows + m_param->maxSlices - 1) / m_param->maxSlices;
+-    uint32_t sliceGroupSizeAccu = (m_numRows << 8) / m_param->maxSlices;    
++    uint32_t sliceGroupSizeAccu = (m_numRows << 8) / m_param->maxSlices;
+     uint32_t rowSum = sliceGroupSizeAccu;
+     uint32_t sidx = 0;
+     for (uint32_t i = 0; i < m_numRows; i++)
+@@ -308,7 +308,7 @@ void FrameEncoder::threadMain()
+             {
+                 if (m_pool->m_jpTable[i]->m_isFrameEncoder) /* ugh; over-allocation and other issues here */
+                 {
+-                    FrameEncoder *peer = dynamic_cast<FrameEncoder*>(m_pool->m_jpTable[i]);
++                    FrameEncoder *peer = static_cast<FrameEncoder*>(m_pool->m_jpTable[i]);
+                     peer->m_tld = m_tld;
+                 }
+             }
+@@ -523,7 +523,7 @@ void FrameEncoder::compressFrame()
+ #endif
+         if (m_param->analysisLoad)
+         {
+-            for (int list = 0; list < slice->isInterB() + 1; list++) 
++            for (int list = 0; list < slice->isInterB() + 1; list++)
+             {
+                 for (int plane = 0; plane < (m_param->internalCsp != X265_CSP_I400 ? 3 : 1); plane++)
+                 {
+@@ -639,9 +639,9 @@ void FrameEncoder::compressFrame()
+ 
+     /* reset entropy coders and compute slice id */
+     m_entropyCoder.load(m_initSliceContext);
+-    for (uint32_t sliceId = 0; sliceId < m_param->maxSlices; sliceId++)   
++    for (uint32_t sliceId = 0; sliceId < m_param->maxSlices; sliceId++)
+         for (uint32_t row = m_sliceBaseRow[sliceId]; row < m_sliceBaseRow[sliceId + 1]; row++)
+-            m_rows[row].init(m_initSliceContext, sliceId);   
++            m_rows[row].init(m_initSliceContext, sliceId);
+ 
+     // reset slice counter for rate control update
+     m_sliceCnt = 0;
+@@ -717,14 +717,14 @@ void FrameEncoder::compressFrame()
+             if (m_param->interlaceMode > 0)
+             {
+                 if( m_param->interlaceMode == 2 )
+-                {   
++                {
+                     // m_picStruct should be set to 3 or 4 when field feature is enabled
+                     if (m_param->bField)
+                         // 3: Top field, bottom field, in that order; 4: Bottom field, top field, in that order
+                         sei->m_picStruct = (slice->m_fieldNum == 1) ? 4 : 3;
+                     else
+                         sei->m_picStruct = (poc & 1) ? 1 /* top */ : 2 /* bottom */;
+-                }     
++                }
+                 else if (m_param->interlaceMode == 1)
+                 {
+                     if (m_param->bField)
+@@ -798,7 +798,7 @@ void FrameEncoder::compressFrame()
+         m_bs.writeByteAlignment();
+         m_nalList.serialize(NAL_UNIT_PREFIX_SEI, m_bs);
+     }
+-    /* CQP and CRF (without capped VBV) doesn't use mid-frame statistics to 
++    /* CQP and CRF (without capped VBV) doesn't use mid-frame statistics to
+      * tune RateControl parameters for other frames.
+      * Hence, for these modes, update m_startEndOrder and unlock RC for previous threads waiting in
+      * RateControlEnd here, after the slice contexts are initialized. For the rest - ABR
+@@ -818,9 +818,9 @@ void FrameEncoder::compressFrame()
+      * compressed in a wave-front pattern if WPP is enabled. Row based loop
+      * filters runs behind the CTU compression and reconstruction */
+ 
+-    for (uint32_t sliceId = 0; sliceId < m_param->maxSlices; sliceId++)    
++    for (uint32_t sliceId = 0; sliceId < m_param->maxSlices; sliceId++)
+         m_rows[m_sliceBaseRow[sliceId]].active = true;
+-    
++
+     if (m_param->bEnableWavefront)
+     {
+         int i = 0;
+@@ -934,7 +934,7 @@ void FrameEncoder::compressFrame()
+         PicYuv *reconPic = m_frame->m_reconPic;
+         uint32_t height = reconPic->m_picHeight;
+         initDecodedPictureHashSEI(0, 0, height);
+-    } 
++    }
+ 
+     if (m_param->bDynamicRefine && m_top->m_startPoint <= m_frame->m_encodeOrder) //Avoid collecting data that will not be used by future frames.
+         collectDynDataFrame();
+@@ -1044,7 +1044,7 @@ void FrameEncoder::compressFrame()
+             m_entropyCoder.setBitstream(&m_bs);
+             if (slice->m_pps->bEntropyCodingSyncEnabled)
+                 m_entropyCoder.codeSliceHeaderWPPEntryPoints(&m_substreamSizes[prevSliceRow], (nextSliceRow - prevSliceRow - 1), maxStreamSize);
+-            
++
+             m_bs.writeByteAlignment();
+ 
+             m_nalList.serialize(slice->m_nalUnitType, m_bs);
+@@ -1169,13 +1169,13 @@ void FrameEncoder::compressFrame()
+         m_cuStats.accumulate(m_tld[i].analysis.m_stats[m_jpId], *m_param);
+ #endif
+ 
+-    m_endFrameTime = x265_mdate();  
++    m_endFrameTime = x265_mdate();
+ }
+ 
+ void FrameEncoder::initDecodedPictureHashSEI(int row, int cuAddr, int height)
+ {
+     PicYuv *reconPic = m_frame->m_reconPic;
+-    uint32_t width = reconPic->m_picWidth;	
++    uint32_t width = reconPic->m_picWidth;
+     intptr_t stride = reconPic->m_stride;
+     uint32_t maxCUHeight = m_param->maxCUSize;
+ 
+@@ -1389,8 +1389,8 @@ void FrameEncoder::processRowEncoder(int intRow, ThreadLocalData& tld)
+     const uint32_t rowInSlice = row - m_sliceBaseRow[sliceId];
+ 
+     // Load SBAC coder context from previous row and initialize row state.
+-    if (bFirstRowInSlice && !curRow.completed)        
+-        rowCoder.load(m_initSliceContext);     
++    if (bFirstRowInSlice && !curRow.completed)
++        rowCoder.load(m_initSliceContext);
+ 
+     // calculate mean QP for consistent deltaQP signalling calculation
+     if (m_param->bOptCUDeltaQP)
+@@ -1556,7 +1556,7 @@ void FrameEncoder::processRowEncoder(int intRow, ThreadLocalData& tld)
+             {
+                 // Delay one row to avoid intra prediction conflict
+                 if (m_pool && !bFirstRowInSlice)
+-                {                    
++                {
+                     int allowCol = col;
+ 
+                     // avoid race condition on last column
+@@ -1638,9 +1638,9 @@ void FrameEncoder::processRowEncoder(int intRow, ThreadLocalData& tld)
+         x265_emms();
+ 
+         if (bIsVbv)
+-        {   
++        {
+             // Update encoded bits, satdCost, baseQP for each CU if tune grain is disabled
+-            FrameData::RCStatCU& cuStat = curEncData.m_cuStat[cuAddr];    
++            FrameData::RCStatCU& cuStat = curEncData.m_cuStat[cuAddr];
+             if ((m_param->bEnableWavefront && ((cuAddr == m_sliceBaseRow[sliceId] * numCols) || !m_param->rc.bEnableConstVbv)) || !m_param->bEnableWavefront)
+             {
+                 curEncData.m_rowStat[row].rowSatd += cuStat.vbvCost;
+@@ -1649,7 +1649,7 @@ void FrameEncoder::processRowEncoder(int intRow, ThreadLocalData& tld)
+                 curEncData.m_rowStat[row].sumQpRc += cuStat.baseQp;
+                 curEncData.m_rowStat[row].numEncodedCUs = cuAddr;
+             }
+-            
++
+             // If current block is at row end checkpoint, call vbv ratecontrol.
+             if (!m_param->bEnableWavefront && col == numCols - 1)
+             {
+@@ -1800,7 +1800,7 @@ void FrameEncoder::processRowEncoder(int intRow, ThreadLocalData& tld)
+     /* this row of CTUs has been compressed */
+     if (m_param->bEnableWavefront && m_param->rc.bEnableConstVbv)
+     {
+-        if (bLastRowInSlice)       
++        if (bLastRowInSlice)
+         {
+             for (uint32_t r = m_sliceBaseRow[sliceId]; r < m_sliceBaseRow[sliceId + 1]; r++)
+             {
+@@ -1828,7 +1828,7 @@ void FrameEncoder::processRowEncoder(int intRow, ThreadLocalData& tld)
+         uint32_t maxRows = m_sliceBaseRow[sliceId + 1] - m_sliceBaseRow[sliceId];
+ 
+         if (!m_rce.encodeOrder)
+-            rowCount = maxRows - 1; 
++            rowCount = maxRows - 1;
+         else if ((uint32_t)m_rce.encodeOrder <= 2 * (m_param->fpsNum / m_param->fpsDenom))
+             rowCount = X265_MIN((maxRows + 1) / 2, maxRows - 1);
+         else
+@@ -1846,7 +1846,7 @@ void FrameEncoder::processRowEncoder(int intRow, ThreadLocalData& tld)
+             {
+                 uint32_t startAddr = m_sliceBaseRow[sliceId] * numCols;
+                 uint32_t finishAddr = startAddr + rowCount * numCols;
+-                
++
+                 for (uint32_t cuAddr = startAddr; cuAddr < finishAddr; cuAddr++)
+                     m_rowSliceTotalBits[sliceId] += curEncData.m_cuStat[cuAddr].totalBits;
+             }

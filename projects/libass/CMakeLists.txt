@@ -296,9 +296,16 @@ if(CONFIG_FREETYPE)
   if(TARGET freetype)
       list(APPEND EXTRA_LIBS freetype)
   else()
-      find_package(Freetype REQUIRED)
-      target_link_libraries(ass-objs PUBLIC Freetype::Freetype)
+      # freetype-config.cmake lists ZLIB::ZLIB / BZip2::BZip2 in INTERFACE_LINK_LIBRARIES
+      # but does not find_dependency() them; load those targets first or CONFIG include fails.
       find_package(ZLIB)
+      find_package(BZip2)
+      # Prefer installed freetype-config.cmake so PRIVATE deps (e.g. libhvf) propagate.
+      find_package(Freetype CONFIG QUIET)
+      if(NOT Freetype_FOUND)
+        find_package(Freetype REQUIRED)
+      endif()
+      list(APPEND EXTRA_LIBS Freetype::Freetype)
       if(ZLIB_FOUND)
           target_link_libraries(ass PUBLIC ZLIB::ZLIB)
       endif()

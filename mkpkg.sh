@@ -145,9 +145,12 @@ find dep-av -name share -type d -exec rm -rf {} \;
 
 find dep-av -name "*.pc" -exec sed -i $sed_bak 's,prefix=.*,prefix=\${pcfiledir}\/..\/..\/,' {} \;
 
-if [ -d /opt/homebrew/include/shaderc ]; then
-    cp -avfL /opt/homebrew/include/shaderc dep/include/
-fi
+for shaderc_inc in /opt/homebrew/include/shaderc /usr/local/include/shaderc /usr/include/shaderc; do
+    if [ -d "$shaderc_inc" ]; then
+        cp -avfL "$shaderc_inc" dep/include/
+        break
+    fi
+done
 
 7z a -ssc -m0=lzma2 -mx=9 -ms=on -mf=off dep.7z dep
 7z a -ssc -m0=lzma2 -mx=9 -ms=on -mf=off dep-av.7z dep-av

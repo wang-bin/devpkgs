@@ -174,10 +174,12 @@ if(NOT DAV1D_NO_ASM)
       )
     set(SRC_LIST_ASM
       ${SRC_DIR}/src/x86/cpuid.asm
+      ${SRC_DIR}/src/x86/lf_mask.asm
       ${SRC_DIR}/src/x86/msac.asm
       ${SRC_DIR}/src/x86/refmvs.asm
       ${SRC_DIR}/src/x86/itx_avx512.asm
       ${SRC_DIR}/src/x86/cdef_avx2.asm
+      ${SRC_DIR}/src/x86/cdef_avx512.asm
       ${SRC_DIR}/src/x86/itx_avx2.asm
       ${SRC_DIR}/src/x86/looprestoration_avx2.asm
       ${SRC_DIR}/src/x86/cdef_sse.asm
@@ -190,7 +192,6 @@ if(NOT DAV1D_NO_ASM)
     endif()
     if(DAV1D_8BIT)
       list(APPEND SRC_LIST_ASM
-        ${SRC_DIR}/src/x86/cdef_avx512.asm
         ${SRC_DIR}/src/x86/filmgrain_avx512.asm
         ${SRC_DIR}/src/x86/ipred_avx512.asm
         ${SRC_DIR}/src/x86/loopfilter_avx512.asm
@@ -274,6 +275,9 @@ if(NOT DAV1D_NO_ASM)
       ${SRC_DIR}/src/arm/${BITS}/msac.S
       ${SRC_DIR}/src/arm/${BITS}/refmvs.S
     )
+    if(EXISTS ${SRC_DIR}/src/arm/${BITS}/lf_mask.S) # 1.5.5, aarch64 only
+      list(APPEND SRC_LIST_ASM ${SRC_DIR}/src/arm/${BITS}/lf_mask.S)
+    endif()
     if(DAV1D_8BIT)
       list(APPEND SRC_LIST_ASM
         ${SRC_DIR}/src/arm/${BITS}/cdef.S

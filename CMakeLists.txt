@@ -19,6 +19,7 @@ option(BUILD_CURL "Build curl" OFF) # FIXME: must build & install ssl first then
 option(BUILD_CURL_SHARED "Build shared libcurl" OFF)
 option(BUILD_NGTCP2 "Build ngtcp2" OFF)
 option(BUILD_NGHTTP3 "Build nghttp3" OFF)
+option(BUILD_X265 "Build multilib x265" OFF)
 option(BUILD_ZSTD "Build zstd" OFF)
 set(VC_LTL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/VC-LTL" CACHE STRING "VC-LTL dir")
 
@@ -120,6 +121,7 @@ if(BUILD_LIBASS OR BUILD_HB)
   # error-escalation pragmas so the build succeeds.
   set_property(DIRECTORY src/harfbuzz APPEND PROPERTY COMPILE_DEFINITIONS HB_NO_PRAGMA_GCC_DIAGNOSTIC_ERROR)
 endif()
+
 add_subdirectory(projects)
 
 if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES arm OR CMAKE_SYSTEM_PROCESSOR MATCHES 64) # arm64

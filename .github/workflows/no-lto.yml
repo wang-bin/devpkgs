@@ -11,7 +11,7 @@ env:
   VC_LTL_VER: ${{ vars.VC_LTL_VER }}
   OPTIONS: -DMIN_SIZE=1 -DWITH_LTO=0 -DCMAKE_VERBOSE_MAKEFILE=1 -DUSE_ARC=0 -GNinja
   OPTIONS0: -DBUILD_LIBASS=0 -DBUILD_HB=0
-  OPTIONS1: -DBUILD_LIBASS=1 -DBUILD_FT=0 -DBUILD_HB=1 -DBUILD_HB_FT=1
+  OPTIONS1: -DBUILD_X265=OFF -DBUILD_LIBASS=1 -DBUILD_FT=0 -DBUILD_HB=1 -DBUILD_HB_FT=1
 jobs:
   macOS:
     # See: https://docs.github.com/en/actions/configuring-and-managing-workflows/configuring-a-workflow#configuring-a-build-matrix
@@ -42,7 +42,7 @@ jobs:
       # access regardless of the host operating system
       shell: bash
       run: |
-        cmake ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DFRIBIDI_GENTAB=1 -DBUILD_WOLFSSL=0 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.9 -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
+        cmake -DBUILD_X265=ON ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DFRIBIDI_GENTAB=1 -DBUILD_WOLFSSL=0 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.9 -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
         cmake --build build/${{ env.ARCH }}
         cmake --install build/${{ env.ARCH }}
         cmake ${{ env.OPTIONS }} ${{ env.OPTIONS1 }} -DBUILD_WOLFSSL=0 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.9 -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
@@ -53,7 +53,7 @@ jobs:
         ARCH: arm64
       shell: bash
       run: |
-        cmake ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DBUILD_WOLFSSL=0 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
+        cmake -DBUILD_X265=ON ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DBUILD_WOLFSSL=0 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
         cmake --build build/${{ env.ARCH }}
         cmake --install build/${{ env.ARCH }}
         cmake ${{ env.OPTIONS }} ${{ env.OPTIONS1 }} -DBUILD_WOLFSSL=0 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
@@ -63,7 +63,7 @@ jobs:
       shell: bash
       run: |
         mkdir -p install/lib
-        for d in libass.dylib libdav1d.dylib libsnappy.a libglfw3.a libfreetype.a libfribidi.a libharfbuzz.a libshaderc_loader.a liblz4.a; do
+        for d in libx265.a libass.dylib libdav1d.dylib libsnappy.a libglfw3.a libfreetype.a libfribidi.a libharfbuzz.a libshaderc_loader.a liblz4.a; do
             lipo -create install/{arm64,x86_64}/lib/$d -o install/lib/$d
         done
         strip -u -r install/lib/*.dylib
@@ -108,7 +108,7 @@ jobs:
         minver=8.0
         [[ "${{ matrix.os }}" == "tv"* ]] && minver=9.0
         [[ "${{ matrix.os }}" == "vision"* ]] && minver=1.0
-        cmake ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DWITH_DEB_INFO=0 -DBUILD_WOLFSSL=0 -DHB_IOS=1 -DCMAKE_IOS_INSTALL_COMBINED=YES -DCMAKE_SYSTEM_NAME=${{ matrix.os }} -DCMAKE_OSX_DEPLOYMENT_TARGET=${minver} -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
+        cmake -DBUILD_X265=${{ matrix.os == 'iOS' && 'ON' || 'OFF' }} ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DWITH_DEB_INFO=0 -DBUILD_WOLFSSL=0 -DHB_IOS=1 -DCMAKE_IOS_INSTALL_COMBINED=YES -DCMAKE_SYSTEM_NAME=${{ matrix.os }} -DCMAKE_OSX_DEPLOYMENT_TARGET=${minver} -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
         cmake --build build/${{ env.ARCH }}
         cmake --install build/${{ env.ARCH }}
         cmake ${{ env.OPTIONS }} ${{ env.OPTIONS1 }} -DWITH_DEB_INFO=0 -DBUILD_WOLFSSL=0 -DHB_IOS=1 -DCMAKE_IOS_INSTALL_COMBINED=YES -DCMAKE_SYSTEM_NAME=${{ matrix.os }} -DCMAKE_OSX_DEPLOYMENT_TARGET=${minver} -DCMAKE_OSX_ARCHITECTURES=${{ env.ARCH }} -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }}
@@ -165,7 +165,7 @@ jobs:
         ARCH: x64
       run: |
         clang-cl --version
-        cmake ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DBUILD_WOLFSSL=0 -DBUILD_VALD=${{ matrix.dll }} -DBUILD_DAV1D=${{ matrix.dll }} -DFRIBIDI_GENTAB=1  -DCMAKE_SYSTEM_PROCESSOR=${{ env.ARCH }} -DCMAKE_SYSTEM_VERSION="6.0"  -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }} .
+        cmake -DBUILD_X265=${{ matrix.config == 'Release' && 'ON' || 'OFF' }} ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DBUILD_WOLFSSL=0 -DBUILD_VALD=${{ matrix.dll }} -DBUILD_DAV1D=${{ matrix.dll }} -DFRIBIDI_GENTAB=1  -DCMAKE_SYSTEM_PROCESSOR=${{ env.ARCH }} -DCMAKE_SYSTEM_VERSION="6.0"  -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }} .
         cmake --build build/${{ env.ARCH }}
         cmake --install build/${{ env.ARCH }}
         cmake ${{ env.OPTIONS }} ${{ env.OPTIONS1 }} -DBUILD_FT=0 -DBUILD_HB=1 -DBUILD_HB_FT=1 -DBUILD_WOLFSSL=0 -DBUILD_VALD=${{ matrix.dll }} -DBUILD_LIBASS=${{ matrix.dll }} -DBUILD_DAV1D=${{ matrix.dll }} -DFRIBIDI_GENTAB=1  -DCMAKE_SYSTEM_PROCESSOR=${{ env.ARCH }} -DCMAKE_SYSTEM_VERSION="6.0"  -Bbuild/${{ env.ARCH }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${{ env.ARCH }} .
@@ -469,7 +469,7 @@ jobs:
         ARCH: x86_64
       shell: bash
       run: |
-        cmake ${{ env.OPTIONS }} -DWITH_DEB_INFO=0 -DBUILD_LZ4=0 -DBUILD_WOLFSSL=1 -DBUILD_LIBASS=0 -DUSE_LIBCXX=1 -DCMAKE_SYSTEM_PROCESSOR=${ARCH} -DCMAKE_TOOLCHAIN_FILE=$PWD/cmake/tools/linux.clang.cmake -DLINUX_SYSROOT=$PWD/sysroot -H$PWD -Bbuild/${ARCH} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${ARCH}
+        cmake -DBUILD_X265=ON ${{ env.OPTIONS }} -DWITH_DEB_INFO=0 -DBUILD_LZ4=0 -DBUILD_WOLFSSL=1 -DBUILD_LIBASS=0 -DUSE_LIBCXX=1 -DCMAKE_SYSTEM_PROCESSOR=${ARCH} -DCMAKE_TOOLCHAIN_FILE=$PWD/cmake/tools/linux.clang.cmake -DLINUX_SYSROOT=$PWD/sysroot -H$PWD -Bbuild/${ARCH} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${ARCH}
         cmake --build build/${{ env.ARCH }}
         cmake --install build/${{ env.ARCH }}
         llvm-strip-${LLVM_VER} install/${{ env.ARCH }}/lib/*.so.*.*.*
@@ -544,7 +544,7 @@ jobs:
         ARCH: x86_64
       shell: bash
       run: |
-        cmake ${{ env.OPTIONS }} -DWITH_DEB_INFO=0 -DBUILD_LZ4=0 -DBUILD_WOLFSSL=1 -DBUILD_LIBASS=0 -DUSE_LIBCXX=0 -DCMAKE_SYSTEM_PROCESSOR=${ARCH} -DCMAKE_TOOLCHAIN_FILE=$PWD/cmake/tools/linux.clang.cmake -DLINUX_SYSROOT=$PWD/sysroot -H$PWD -Bbuild/${ARCH} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${ARCH}
+        cmake -DBUILD_X265=ON ${{ env.OPTIONS }} -DWITH_DEB_INFO=0 -DBUILD_LZ4=0 -DBUILD_WOLFSSL=1 -DBUILD_LIBASS=0 -DUSE_LIBCXX=0 -DCMAKE_SYSTEM_PROCESSOR=${ARCH} -DCMAKE_TOOLCHAIN_FILE=$PWD/cmake/tools/linux.clang.cmake -DLINUX_SYSROOT=$PWD/sysroot -H$PWD -Bbuild/${ARCH} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${ARCH}
         cmake --build build/${{ env.ARCH }}
         cmake --install build/${{ env.ARCH }}
         llvm-strip-${LLVM_VER} install/${{ env.ARCH }}/lib/*.so.*.*.*
@@ -588,7 +588,7 @@ jobs:
       run: |
         MIN_API_64=21
         [ $MIN_API -gt 21 ] && MIN_API_64=$MIN_API
-        cmake ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DWITH_DEB_INFO=0 -DBUILD_WOLFSSL=1 -DANDROID_LD=lld -DANDROID_ABI=${ARCH} -DANDROID_PLATFORM=android-${MIN_API_64} -DANDROID_TOOLCHAIN=clang -DANDROID_STL=c++_shared -DANDROID_PIE=ON -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake -H$PWD -Bbuild/${ARCH} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${ARCH}
+        cmake -DBUILD_X265=ON ${{ env.OPTIONS }} ${{ env.OPTIONS0 }} -DWITH_DEB_INFO=0 -DBUILD_WOLFSSL=1 -DANDROID_LD=lld -DANDROID_ABI=${ARCH} -DANDROID_PLATFORM=android-${MIN_API_64} -DANDROID_TOOLCHAIN=clang -DANDROID_STL=c++_shared -DANDROID_PIE=ON -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake -H$PWD -Bbuild/${ARCH} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${ARCH}
         cmake --build build/${{ env.ARCH }}
         cmake --install build/${{ env.ARCH }}
         cmake ${{ env.OPTIONS }} ${{ env.OPTIONS1 }} -DWITH_DEB_INFO=0 -DBUILD_WOLFSSL=1 -DANDROID_LD=lld -DANDROID_ABI=${ARCH} -DANDROID_PLATFORM=android-${MIN_API_64} -DANDROID_TOOLCHAIN=clang -DANDROID_STL=c++_shared -DANDROID_PIE=ON -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake -H$PWD -Bbuild/${ARCH} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DCMAKE_INSTALL_PREFIX=install/${ARCH}

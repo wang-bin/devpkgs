@@ -14,3 +14,8 @@ if(BUILD_DAV1D)
   message("Configuring dav1d...")
   add_subdirectory(dav1d)
 endif()
+
+if(BUILD_X265)
+  set(SRC_DIR ${CMAKE_SOURCE_DIR}/src/x265)
+  add_subdirectory(x265)
+endif()
